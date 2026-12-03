@@ -17,3 +17,7 @@ release=alpha.2
 # Milestone, derived — used for the UA major, UA-CH brand list, and the preset
 # retarget. Keep in sync with `version`.
 milestone=158
+
+# Emulate Google Chrome (version.json "product": "chrome") so launchers enable
+# Google network speech voices alongside the Google Chrome UA-CH brand list.
+product=chrome

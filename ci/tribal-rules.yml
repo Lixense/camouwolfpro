@@ -123,19 +123,28 @@ rules:
       paths: [browser/patches/0035-media-platform-codecs.patch]
       pattern: '!base::CamouwolfConfig::Get\(\)\.Has\("media:platformDecoders"\)'
 
-  - id: public-build-claims-chromium
+  - id: pro-build-claims-chrome
     decision: >-
-      The public build is Chromium and says so: no "Google Chrome" brand, no
-      configured brand list, no Google network speech voices. Chrome emulation
-      is a Pro feature.
+      Camouwolf Pro emulates Google Chrome: 0003 claims the "Google Chrome"
+      brand in UA-CH, and browser/upstream.sh sets product=chrome so launchers
+      include Google network speech voices.
     why: >-
-      Chromium builds its own brand list (Chromium and one GREASE entry) with
-      the right permutation for its version, so leaving it alone cannot be
-      wrong; a Chrome claim needs the rest of Chrome (network voices, Widevine)
-      to be coherent, and that is what Pro adds.
-    forbidden:
-      paths: ["browser/patches/*.patch", "browser/settings/properties.json", "python/src/**/*.py", "typescript/src/**/*.ts"]
-      pattern: 'Google Chrome|["'']userAgentData\.(brands|fullVersionList)'
+      A Chrome identity requires the Google Chrome brand list, Google network
+      voices (driven by version.json product=chrome), and Widevine plumbing to
+      stay coherent across JS and HTTP headers.
+    required:
+      paths: ["browser/patches/0003-user-agent-client-hints.patch"]
+      pattern: 'brand = "Google Chrome";'
+
+  - id: pro-upstream-product-chrome
+    decision: browser/upstream.sh sets product=chrome for Camouwolf Pro builds.
+    why: >-
+      scripts/release-camouwolf.sh writes product into version.json, which
+      tells both the Python and TypeScript launchers to keep Google network
+      voices from fpgen.
+    required:
+      paths: ["browser/upstream.sh"]
+      pattern: '(?m)^product=chrome$'
 
   - id: hosted-runners-only
     decision: >-

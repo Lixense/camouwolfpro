@@ -79,6 +79,41 @@ def myuri(**options: Any) -> Engine:
 cursory = myuri
 
 
+def neuromotor(
+    *,
+    overshoot_prob: float = 0.24,
+    tremor_amp: float = 0.65,
+    target_width: float = 40.0,
+) -> Engine:
+    """ML-resistant neuromotor mouse engine (Sigma-Lognormal + Fitts's Law +
+    8-12 Hz physiological tremor + Gaussian target landing).
+
+    Use on the mouse channel: `Camouwolf(humanize={"mouse": neuromotor()})`.
+    """
+    from .neuromotor import generate_trajectory, sample_target_point
+
+    last_pos: Dict[int, Tuple[float, float]] = {}
+
+    def _move(page: Any, x: float, y: float, *, default: Any, rng: Any, play: Any) -> Any:
+        key = id(page)
+        start = last_pos.get(key, (0.0, 0.0))
+        steps = generate_trajectory(
+            start,
+            (float(x), float(y)),
+            target_width=target_width,
+            rng=rng,
+            overshoot_prob=overshoot_prob,
+            tremor_amp=tremor_amp,
+        )
+        last_pos[key] = (float(x), float(y))
+        return play([('move', s.x, s.y, s.dt_ms) for s in steps])
+
+    def _point(page: Any, box: Any, attempt: int, *, default: Any, rng: Any, play: Any) -> Tuple[float, float]:
+        return sample_target_point(box, rng=rng)
+
+    return myuri(move=_move, point=_point)
+
+
 _IN_BROWSER = (
     'the browser does not humanize input: each Playwright call is one event. '
     'Pass True, or myuri() or raw() per channel (camouwolf.humanize)'

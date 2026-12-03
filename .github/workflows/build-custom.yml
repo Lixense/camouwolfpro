@@ -6,11 +6,11 @@ on:
       target:
         description: "Target OS"
         required: true
-        default: "windows"
+        default: "linux"
         type: choice
         options:
-          - windows
           - linux
+          - windows
           - macos
       arch:
         description: "Target architecture"

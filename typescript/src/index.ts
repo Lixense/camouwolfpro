@@ -21,6 +21,8 @@ export {
 	type HumanizeSetting,
 	type MyuriOptions,
 	myuri,
+	type NeuromotorOptions,
+	neuromotor,
 	raw,
 } from "./humanize.js";
 export {

@@ -133,6 +133,43 @@ export function myuri(options: MyuriOptions = {}): Engine {
 
 export const cursory = myuri;
 
+export interface NeuromotorOptions {
+	overshootProb?: number;
+	tremorAmp?: number;
+	targetWidth?: number;
+}
+
+/**
+ * ML-resistant neuromotor mouse engine (Sigma-Lognormal + Fitts's Law +
+ * 8-12 Hz physiological tremor + Gaussian target landing).
+ */
+export function neuromotor(options: NeuromotorOptions = {}): Engine {
+	const lastPos = new WeakMap<object, readonly [number, number]>();
+	const { overshootProb = 0.24, tremorAmp = 0.65, targetWidth = 40 } = options;
+
+	return myuri({
+		move: async (page, x, y, { rng, play }) => {
+			const start =
+				(page && typeof page === "object" ? lastPos.get(page) : undefined) ??
+				([0, 0] as const);
+			const { generateTrajectory } = await import("./neuromotor.js");
+			const steps = generateTrajectory(start, [x, y], {
+				targetWidth,
+				rng,
+				overshootProb,
+				tremorAmp,
+			});
+			if (page && typeof page === "object") lastPos.set(page, [x, y]);
+			return play(steps.map((s) => ["move", s.x, s.y, s.dtMs] as any));
+		},
+		point: async (_page, box, _attempt, { rng }) => {
+			const { sampleTargetPoint } = await import("./neuromotor.js");
+			const pt = sampleTargetPoint(box, rng);
+			return [pt.x, pt.y] as any;
+		},
+	});
+}
+
 const IN_BROWSER =
 	"the browser does not humanize input: each Playwright call is one event. " +
 	"Pass True, or myuri() or raw() per channel (camouwolf.humanize)";

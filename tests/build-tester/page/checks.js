@@ -181,6 +181,10 @@ const buildTester = (() => {
       const brands = navigator.userAgentData ? navigator.userAgentData.brands.map((b) => b.brand) : [];
       return ok(!brands.some((b) => /headless/i.test(b)), brands.join(", "));
     });
+    automation.googleChromeBrand = attempt(() => {
+      const brands = navigator.userAgentData ? navigator.userAgentData.brands.map((b) => b.brand) : [];
+      return ok(brands.includes("Google Chrome"), brands.join(", "));
+    });
     automation.pluginsPresent = attempt(() => ok(navigator.plugins.length === 5 && navigator.mimeTypes.length === 2 && navigator.pdfViewerEnabled === true,
       `plugins ${navigator.plugins.length}, mimeTypes ${navigator.mimeTypes.length}, pdfViewerEnabled ${navigator.pdfViewerEnabled}`));
     automation.chromeObject = attempt(() => ok(

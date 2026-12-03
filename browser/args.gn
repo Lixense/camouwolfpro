@@ -46,4 +46,8 @@ chrome_pgo_phase = 0
 # `enable_nacl` is deliberately absent: NaCl was removed from Chromium, and gn
 # warns "Build argument has no effect" for args with no declare_args() block.
 # A dead arg is not harmless — it reads as a setting that is doing something.
-enable_widevine = false
+# Enable Widevine CDM plumbing (com.widevine.alpha) to match Google Chrome;
+# ignore_missing_widevine_signing_cert is required for is_official_build=true
+# without Google's internal signing certificates.
+enable_widevine = true
+ignore_missing_widevine_signing_cert = true
