@@ -9,7 +9,18 @@ diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedd
  #include "base/feature_list.h"
  #include "base/logging.h"
  #include "base/no_destructor.h"
-@@ -483,6 +484,20 @@
+@@ -160,6 +161,9 @@
+   DCHECK(parse_result);
+   std::optional<std::string> brand;
+ #if !BUILDFLAG(CHROMIUM_BRANDING)
+   brand = version_info::GetProductName();
+ #endif
++  // CAMOUWOLF: claim "Google Chrome" in the UA-CH brand list (Sec-CH-UA,
++  // navigator.userAgentData.brands, and fullVersionList).
++  brand = "Google Chrome";
+ 
+   std::string brand_version =
+@@ -483,6 +487,20 @@
  }
  
  std::string GetUserAgent() {
